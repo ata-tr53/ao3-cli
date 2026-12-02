@@ -1,0 +1,33 @@
+{
+  "originHash" : "269b640ef10ab4136e350cee06df352058fd63ee2c7f3b1649fa8573ccdb88de",
+  "pins" : [
+    {
+      "identity" : "ao3kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ata-tr53/AO3Kit.git",
+      "state" : {
+        "revision" : "d029167ea5ada8d796cceb0e5ec507c162bdad2b",
+        "version" : "0.1.0"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    },
+    {
+      "identity" : "swiftsoup",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/scinfu/SwiftSoup.git",
+      "state" : {
+        "revision" : "83ccafb50878ed7ea8886f4a3b107fa4caece252",
+        "version" : "2.14.5"
+      }
+    }
+  ],
+  "version" : 3
+}
