@@ -1,13 +1,13 @@
 {
-  "originHash" : "269b640ef10ab4136e350cee06df352058fd63ee2c7f3b1649fa8573ccdb88de",
+  "originHash" : "5e5e0f4a318703636a4a3e73cd76585fb1a5f10edbe75022d1985426ad96ff8d",
   "pins" : [
     {
       "identity" : "ao3kit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ata-tr53/AO3Kit.git",
       "state" : {
-        "revision" : "d029167ea5ada8d796cceb0e5ec507c162bdad2b",
-        "version" : "0.1.0"
+        "revision" : "5185bc1b6069eba9dd3525a34c4eeb2e97284dc3",
+        "version" : "0.1.1"
       }
     },
     {

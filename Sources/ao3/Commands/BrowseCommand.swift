@@ -90,6 +90,10 @@ extension BrowseCommand {
                 case .json:
                     try out.printJSON(categories)
                 case .text:
+                    guard !categories.isEmpty else {
+                        out.print(out.style("No media categories found.", with: .dim))
+                        return
+                    }
                     for (index, category) in categories.enumerated() {
                         if index > 0 { out.print() }
                         out.print("\(out.style(category.name, with: .bold))  \(out.style("(id: \(category.id))", with: .dim))")
