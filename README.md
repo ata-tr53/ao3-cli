@@ -47,9 +47,9 @@ ao3 --generate-completion-script zsh > ~/.zsh/completions/_ao3
 
 Add to `~/.zshrc` and reload your shell (`exec zsh`):
 
-```bash
-mkdir -p ~/.zsh/completions
-ao3 --generate-completion-script zsh > ~/.zsh/completions/_ao3
+```zsh
+fpath=(~/.zsh/completions $fpath)
+autoload -Uz compinit && compinit
 ```
 
 ## Quick Start
