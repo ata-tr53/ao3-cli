@@ -108,7 +108,7 @@ extension NewsCommand {
             out.log("Fetching admin post \(id)...")
 
             do {
-                let post = try await AO3Client.shared.news.post(for: id, fallbackStrategy: strategy)
+                let post = try await AO3Client.shared.news.post(id: id, fallbackStrategy: strategy).value
 
                 switch global.format {
                 case .json:

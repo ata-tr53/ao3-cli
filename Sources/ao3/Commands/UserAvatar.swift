@@ -41,11 +41,11 @@ extension UserCommand {
                 let profile = try await AO3Client.shared.users.profile(
                     for: user.username,
                     fallbackStrategy: strategy
-                )
+                ).value
 
                 out.log("Downloading avatar image...")
                 let data = try await AO3Client.shared.images.iconData(
-                    of: profile,
+                    for: profile,
                     fallbackStrategy: strategy
                 )
 

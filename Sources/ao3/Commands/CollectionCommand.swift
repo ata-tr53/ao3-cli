@@ -48,7 +48,7 @@ extension CollectionCommand {
                 let profile = try await AO3Client.shared.collections.profile(
                     for: collection.name,
                     fallbackStrategy: strategy
-                )
+                ).value
 
                 switch global.format {
                 case .json:

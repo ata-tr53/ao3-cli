@@ -46,7 +46,7 @@ extension SeriesCommand {
                 let data = try await AO3Client.shared.series.metadata(
                     for: series.id,
                     fallbackStrategy: strategy
-                )
+                ).value
 
                 switch global.format {
                 case .json:

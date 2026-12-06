@@ -56,7 +56,7 @@ extension BookmarkCommand {
                     throw ExitCode.failure
                 }
                 do {
-                    username = try await AO3Client.shared.account.userLink(fallbackStrategy: strategy).username
+                    username = try await AO3Client.shared.account.userLink(fallbackStrategy: strategy).value.username
                 } catch {
                     out.error(error.localizedDescription)
                     out.log(String(describing: error))
@@ -88,15 +88,20 @@ extension BookmarkCommand {
                     for (index, item) in bookmarks.enumerated() {
                         if index > 0 { out.print() }
                         let idTag = out.style("[bookmark:\(item.id)]", with: .dim)
-                        let title = item.ficPreview?.displayName ?? "Unavailable Work"
-                        let badges = item.status.compactMap { status -> String? in
-                            switch status {
-                            case .rec: return out.style("REC", with: .yellow, .bold)
-                            case .private: return out.style("PRIVATE", with: .dim)
-                            case .hidden: return out.style("HIDDEN", with: .red)
-                            case .public: return nil
-                            }
-                        }.joined(separator: " ")
+                        let title: String = switch item.target {
+                        case .work(let fic): fic.displayName
+                        case .series(let series): "[Series] \(series.name)"
+                        case .externalWork(_, let title, _, _): "[External] \(title)"
+                        case .deleted: "Deleted / Unavailable Work"
+                        }
+                        var badgeList: [String] = []
+                        if item.isRec { badgeList.append(out.style("REC", with: .yellow, .bold)) }
+                        switch item.visibility {
+                        case .private: badgeList.append(out.style("PRIVATE", with: .dim))
+                        case .hidden: badgeList.append(out.style("HIDDEN", with: .red))
+                        case .public: break
+                        }
+                        let badges = badgeList.joined(separator: " ")
 
                         let badgePrefix = badges.isEmpty ? "" : " \(badges)"
                         out.print("\(idTag)\(badgePrefix) \(out.style(title, with: .bold))")
@@ -181,20 +186,22 @@ extension BookmarkCommand {
                 )
 
                 out.log("Saving bookmark for work \(work.id)...")
-                try await AO3Client.shared.bookmarks.create(for: .work(id: work.id), draft: draft)
+                let bookmarkID = try await AO3Client.shared.bookmarks.create(for: .work(id: work.id), draft: draft)
 
                 switch global.format {
                 case .json:
                     struct Payload: Encodable {
                         let workID: Int
+                        let bookmarkID: Int?
                         let bookmarked: Bool
                         let isPrivate: Bool
                         let isRec: Bool
                     }
-                    try out.printJSON(Payload(workID: work.id, bookmarked: true, isPrivate: `private`, isRec: rec))
+                    try out.printJSON(Payload(workID: work.id, bookmarkID: bookmarkID, bookmarked: true, isPrivate: `private`, isRec: rec))
                 case .text:
                     let badge = out.style("Bookmarked", with: .green, .bold)
-                    out.print("\(badge) work \(work.id).")
+                    let idSuffix = bookmarkID.map { " (bookmark #\($0))" } ?? ""
+                    out.print("\(badge) work \(work.id)\(idSuffix).")
                 }
             } catch {
                 out.error(error.localizedDescription)

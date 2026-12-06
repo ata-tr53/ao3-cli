@@ -83,14 +83,15 @@ extension SearchCommand {
 
             do {
                 if pagination.all {
+                    let limit: AO3PageLimit = pagination.maxPages.map(AO3PageLimit.pages) ?? .unlimited
                     out.log("Fetching all search result pages...")
                     let works = try await AO3Client.shared.search.allWorks(
                         filter: filter,
-                        maxPages: pagination.maxPages,
+                        maxPages: limit,
                         fallbackStrategy: strategy
                     ) { current, total in
                         out.progress("Fetching page \(current) of \(total)...")
-                    }
+                    }.value
                     out.clearProgress()
 
                     switch global.format {
@@ -105,7 +106,7 @@ extension SearchCommand {
                         filter: filter,
                         page: pagination.page,
                         fallbackStrategy: strategy
-                    )
+                    ).value
 
                     switch global.format {
                     case .json:
@@ -169,20 +170,21 @@ extension SearchCommand {
                 var pageInfo: (Int, Int)?
 
                 if pagination.all {
+                    let limit: AO3PageLimit = pagination.maxPages.map(AO3PageLimit.pages) ?? .unlimited
                     items = try await AO3Client.shared.search.allTags(
                         filter: filter,
-                        maxPages: pagination.maxPages,
+                        maxPages: limit,
                         fallbackStrategy: strategy
                     ) { current, total in
                         out.progress("Fetching page \(current) of \(total)...")
-                    }
+                    }.value
                     out.clearProgress()
                 } else {
                     let result = try await AO3Client.shared.search.tagsPage(
                         filter: filter,
                         page: pagination.page,
                         fallbackStrategy: strategy
-                    )
+                    ).value
                     if global.format == .json {
                         try out.printJSON(result)
                         return
@@ -256,20 +258,21 @@ extension SearchCommand {
                 var pageInfo: (Int, Int)?
 
                 if pagination.all {
+                    let limit: AO3PageLimit = pagination.maxPages.map(AO3PageLimit.pages) ?? .unlimited
                     items = try await AO3Client.shared.search.allPeople(
                         filter: filter,
-                        maxPages: pagination.maxPages,
+                        maxPages: limit,
                         fallbackStrategy: strategy
                     ) { current, total in
                         out.progress("Fetching page \(current) of \(total)...")
-                    }
+                    }.value
                     out.clearProgress()
                 } else {
                     let result = try await AO3Client.shared.search.peoplePage(
                         filter: filter,
                         page: pagination.page,
                         fallbackStrategy: strategy
-                    )
+                    ).value
                     if global.format == .json {
                         try out.printJSON(result)
                         return

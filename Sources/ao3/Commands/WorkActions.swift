@@ -28,7 +28,8 @@ extension WorkCommand {
             out.log("Leaving kudos on work \(work.id)...")
 
             do {
-                _ = try await AO3Client.shared.works.leaveKudos(for: work.id)
+                let result = try await AO3Client.shared.works.leaveKudos(for: work.id)
+                let alreadyLeft = (result == .alreadyLeft)
 
                 switch global.format {
                 case .json:
@@ -37,24 +38,14 @@ extension WorkCommand {
                         let kudosLeft: Bool
                         let alreadyLeft: Bool
                     }
-                    try out.printJSON(Payload(workID: work.id, kudosLeft: true, alreadyLeft: false))
+                    try out.printJSON(Payload(workID: work.id, kudosLeft: !alreadyLeft, alreadyLeft: alreadyLeft))
                 case .text:
-                    let badge = out.style("Kudos left", with: .green, .bold)
-                    out.print("\(badge) on work \(work.id).")
-                }
-            } catch let urlError as URLError where urlError.code.rawValue == 422 {
-                // AO3 responds with HTTP 422 when kudos has already been left on this work.
-                out.log("Received HTTP 422 from AO3 (kudos already left).")
-                switch global.format {
-                case .json:
-                    struct Payload: Encodable {
-                        let workID: Int
-                        let kudosLeft: Bool
-                        let alreadyLeft: Bool
+                    if alreadyLeft {
+                        out.print(out.style("You have already left kudos on work \(work.id).", with: .dim))
+                    } else {
+                        let badge = out.style("Kudos left", with: .green, .bold)
+                        out.print("\(badge) on work \(work.id).")
                     }
-                    try out.printJSON(Payload(workID: work.id, kudosLeft: false, alreadyLeft: true))
-                case .text:
-                    out.print(out.style("You have already left kudos on work \(work.id).", with: .dim))
                 }
             } catch {
                 out.error(error.localizedDescription)
@@ -94,7 +85,7 @@ extension WorkCommand {
 
             do {
                 try await AO3Client.shared.works.toggleMarkForLater(
-                    workID: work.id,
+                    id: work.id,
                     isMarkingForLater: markingForLater
                 )
 

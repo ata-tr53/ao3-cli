@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ata-tr53/AO3Kit.git",
       "state" : {
-        "revision" : "5185bc1b6069eba9dd3525a34c4eeb2e97284dc3",
-        "version" : "0.1.1"
+        "revision" : "9478c82e63754f2f48bde700e5fec8ca3233ec8d",
+        "version" : "0.3.0"
       }
     },
     {

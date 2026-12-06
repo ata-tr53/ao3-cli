@@ -142,21 +142,21 @@ extension WorkCommand {
                 if let pseud, !pseud.isEmpty {
                     resolvedPseud = pseud
                 } else {
-                    resolvedPseud = try await AO3Client.shared.account.userLink().username
+                    resolvedPseud = try await AO3Client.shared.account.userLink().value.username
                 }
 
                 out.log("Resolving chapter \(chapter) for work \(work.id)...")
-                let links = try await AO3Client.shared.works.chaptersList(for: work.id)
+                let links = try await AO3Client.shared.works.chaptersList(for: work.id).value
                 guard chapter <= links.count else {
                     out.error("Chapter \(chapter) does not exist (work has \(links.count) chapter(s)).")
                     throw ExitCode.failure
                 }
 
                 out.log("Posting comment as \(resolvedPseud)...")
-                try await AO3Client.shared.works.postComment(
+                let commentID = try await AO3Client.shared.works.postComment(
+                    on: links[chapter - 1].id,
                     content: resolvedBody,
                     pseudName: resolvedPseud,
-                    chapter: links[chapter - 1],
                     replyToCommentID: replyTo
                 )
 
@@ -165,12 +165,14 @@ extension WorkCommand {
                     struct Payload: Encodable {
                         let workID: Int
                         let chapter: Int
+                        let commentID: Int?
                         let posted: Bool
                     }
-                    try out.printJSON(Payload(workID: work.id, chapter: chapter, posted: true))
+                    try out.printJSON(Payload(workID: work.id, chapter: chapter, commentID: commentID, posted: true))
                 case .text:
                     let badge = out.style("Comment posted", with: .green, .bold)
-                    out.print("\(badge) on work \(work.id) (chapter \(chapter)).")
+                    let idSuffix = commentID.map { " (comment #\($0))" } ?? ""
+                    out.print("\(badge) on work \(work.id) (chapter \(chapter))\(idSuffix).")
                 }
             } catch let exitCode as ExitCode {
                 throw exitCode

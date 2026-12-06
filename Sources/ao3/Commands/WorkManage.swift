@@ -33,7 +33,7 @@ extension WorkCommand {
             out.log("Fetching kudos list for work \(work.id)...")
 
             do {
-                let kudos = try await AO3Client.shared.works.kudos(for: work.id, fallbackStrategy: strategy)
+                let kudos = try await AO3Client.shared.works.kudos(for: work.id, fallbackStrategy: strategy).value
 
                 switch global.format {
                 case .json:
@@ -90,7 +90,7 @@ extension WorkCommand {
             }
 
             do {
-                try await AO3Client.shared.works.delete(workID: work.id)
+                try await AO3Client.shared.works.delete(id: work.id)
                 switch global.format {
                 case .json:
                     struct Payload: Encodable { let workID: Int; let deleted: Bool }
@@ -146,7 +146,7 @@ extension WorkCommand {
             }
 
             do {
-                try await AO3Client.shared.works.orphan(workID: work.id, useDefaultPseud: !keepPseudCopy)
+                try await AO3Client.shared.works.orphan(id: work.id, useDefaultPseud: !keepPseudCopy)
                 switch global.format {
                 case .json:
                     struct Payload: Encodable { let workID: Int; let orphaned: Bool }

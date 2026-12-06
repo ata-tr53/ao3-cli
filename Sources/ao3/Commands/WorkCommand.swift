@@ -82,7 +82,7 @@ extension WorkCommand {
                 let metadata = try await AO3Client.shared.works.metadata(
                     for: work.id,
                     fallbackStrategy: strategy
-                )
+                ).value
 
                 switch global.format {
                 case .json:
@@ -192,7 +192,7 @@ extension WorkCommand {
                     let links = try await AO3Client.shared.works.chaptersList(
                         for: work.id,
                         fallbackStrategy: strategy
-                    )
+                    ).value
                     guard chapterNumber <= links.count else {
                         out.error("Chapter \(chapterNumber) does not exist (work has \(links.count) chapter(s)).")
                         throw ExitCode.failure
@@ -201,14 +201,14 @@ extension WorkCommand {
                     let single = try await AO3Client.shared.works.chapterContent(
                         for: links[chapterNumber - 1],
                         fallbackStrategy: strategy
-                    )
+                    ).value
                     chapters = [single]
                 } else {
                     out.log("Fetching all chapters for work \(work.id)...")
                     chapters = try await AO3Client.shared.works.allChapters(
                         for: work.id,
                         fallbackStrategy: strategy
-                    )
+                    ).value
                 }
 
                 switch global.format {
@@ -297,7 +297,7 @@ extension WorkCommand {
 
             do {
                 let download = try await AO3Client.shared.works.download(
-                    workID: work.id,
+                    id: work.id,
                     format: fileType.ao3Value,
                     fallbackStrategy: strategy
                 )

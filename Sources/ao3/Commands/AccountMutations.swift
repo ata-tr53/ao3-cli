@@ -182,7 +182,7 @@ extension AccountCommand {
             }
 
             do {
-                try await AO3Client.shared.account.deleteFromHistory(readingID: readingID)
+                try await AO3Client.shared.account.deleteFromHistory(id: readingID)
                 switch global.format {
                 case .json:
                     struct Payload: Encodable { let readingID: Int; let deleted: Bool }

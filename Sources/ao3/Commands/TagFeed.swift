@@ -35,7 +35,7 @@ extension TagCommand {
                 let feed = try await AO3Client.shared.tags.feed(
                     for: tag.name,
                     fallbackStrategy: strategy
-                )
+                ).value
 
                 switch global.format {
                 case .json:

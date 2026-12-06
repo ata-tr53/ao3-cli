@@ -65,7 +65,7 @@ extension SearchCommand {
                     scope: resolvedScope,
                     for: term,
                     fallbackStrategy: strategy
-                )
+                ).value
 
                 switch global.format {
                 case .json:

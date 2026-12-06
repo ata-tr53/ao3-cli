@@ -195,7 +195,7 @@ extension AuthCommand {
 
             do {
                 out.log("Verifying active AO3 session...")
-                let user = try await AO3Client.shared.account.userLink()
+                let user = try await AO3Client.shared.account.userLink().value
 
                 switch global.format {
                 case .json:

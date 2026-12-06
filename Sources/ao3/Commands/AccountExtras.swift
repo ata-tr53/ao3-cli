@@ -34,7 +34,7 @@ extension AccountCommand {
             out.log("Fetching account statistics...")
 
             do {
-                let stats = try await AO3Client.shared.account.statistics(fallbackStrategy: strategy)
+                let stats = try await AO3Client.shared.account.statistics(fallbackStrategy: strategy).value
 
                 switch global.format {
                 case .json:
@@ -138,7 +138,7 @@ extension AccountCommand {
             out.log("Fetching favorite tags...")
 
             do {
-                let tags = try await AO3Client.shared.account.favoriteTags(fallbackStrategy: strategy)
+                let tags = try await AO3Client.shared.account.favoriteTags(fallbackStrategy: strategy).value
 
                 switch global.format {
                 case .json:

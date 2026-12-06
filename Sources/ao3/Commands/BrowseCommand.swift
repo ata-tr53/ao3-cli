@@ -41,7 +41,7 @@ extension BrowseCommand {
             out.log("Fetching AO3 languages...")
 
             do {
-                let languages = try await AO3Client.shared.browse.languages(fallbackStrategy: strategy)
+                let languages = try await AO3Client.shared.browse.languages(fallbackStrategy: strategy).value
 
                 switch global.format {
                 case .json:
@@ -84,7 +84,7 @@ extension BrowseCommand {
             out.log("Fetching AO3 media categories...")
 
             do {
-                let categories = try await AO3Client.shared.browse.mediaCategories(fallbackStrategy: strategy)
+                let categories = try await AO3Client.shared.browse.mediaCategories(fallbackStrategy: strategy).value
 
                 switch global.format {
                 case .json:
@@ -138,9 +138,9 @@ extension BrowseCommand {
 
             do {
                 var fandoms = try await AO3Client.shared.browse.fandoms(
-                    inMedia: mediaID,
+                    in: mediaID,
                     fallbackStrategy: strategy
-                )
+                ).value
                 if let filter, !filter.isEmpty {
                     fandoms = fandoms.filter { $0.name.localizedStandardContains(filter) }
                 }

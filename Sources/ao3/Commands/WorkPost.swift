@@ -249,7 +249,7 @@ extension WorkCommand {
                 }
 
                 out.log("Updating work \(work.id)...")
-                try await AO3Client.shared.works.update(workID: work.id, draft: draft)
+                try await AO3Client.shared.works.update(id: work.id, draft: draft)
 
                 switch global.format {
                 case .json:
@@ -311,7 +311,7 @@ extension WorkCommand {
 
             do {
                 out.log("Publishing draft work \(work.id)...")
-                try await AO3Client.shared.works.postDraft(workID: work.id)
+                try await AO3Client.shared.works.postDraft(id: work.id)
 
                 switch global.format {
                 case .json:
@@ -412,7 +412,7 @@ extension WorkCommand {
                 }
 
                 out.log("Uploading chapter to work \(work.id)...")
-                try await AO3Client.shared.works.addChapter(toWorkID: work.id, draft: draft)
+                try await AO3Client.shared.works.addChapter(to: work.id, draft: draft)
 
                 switch global.format {
                 case .json:

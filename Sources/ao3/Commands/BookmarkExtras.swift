@@ -133,7 +133,12 @@ extension BookmarkCommand {
                     }
                     for (index, item) in bookmarks.enumerated() {
                         if index > 0 { out.print() }
-                        let title = item.ficPreview?.displayName ?? "Unavailable Work"
+                        let title: String = switch item.target {
+                        case .work(let fic): fic.displayName
+                        case .series(let series): "[Series] \(series.name)"
+                        case .externalWork(_, let title, _, _): "[External] \(title)"
+                        case .deleted: "Deleted / Unavailable Work"
+                        }
                         out.print("\(out.style("[bookmark:\(item.id)]", with: .dim)) \(out.style(title, with: .bold))  by \(out.style(item.user.displayedName, with: .cyan))")
                         if let notes = item.notes, !notes.isEmpty {
                             for line in out.renderHTML(notes).split(separator: "\n") {

@@ -49,7 +49,7 @@ extension UserCommand {
                 let profile = try await AO3Client.shared.users.profile(
                     for: user.username,
                     fallbackStrategy: strategy
-                )
+                ).value
 
                 switch global.format {
                 case .json:

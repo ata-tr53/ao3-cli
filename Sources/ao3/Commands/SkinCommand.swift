@@ -153,7 +153,7 @@ extension SkinCommand {
             out.log("Fetching skin #\(id)...")
 
             do {
-                let details = try await AO3Client.shared.account.skinDetails(id: id, fallbackStrategy: strategy)
+                let details = try await AO3Client.shared.account.skinDetails(for: id, fallbackStrategy: strategy).value
 
                 if cssOnly {
                     out.print(details.css)
