@@ -13,7 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.5.0"),
-        .package(url: "https://github.com/ata-tr53/AO3Kit.git", .upToNextMinor(from: "0.3.0")),
+        .package(url: "https://github.com/ata-tr53/AO3Kit.git", .upToNextMinor(from: "0.5.0")),
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.0"),
     ],
     targets: [

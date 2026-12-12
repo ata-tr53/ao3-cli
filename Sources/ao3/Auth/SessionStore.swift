@@ -5,6 +5,7 @@
 //  Created by İsmail Ata Bayraktutan on 1.12.2026.
 //
 
+import AO3Kit
 import Foundation
 import Security
 
@@ -27,14 +28,30 @@ struct SessionStore: Sendable {
 
     private let service = "ao3-cli"
     private let account = "session-cookies"
-    private let ao3URL = URL(string: "https://archiveofourown.org")!
 
     // MARK: - High-Level Cookie Persistence
 
-    /// Extracts AO3 cookies from `storage` and stores them encrypted in macOS Keychain.
+    /// Extracts AO3 cookies across all usable AO3 mirror hosts from `storage` and stores them encrypted in macOS Keychain.
     func saveCookies(from storage: HTTPCookieStorage) throws {
-        let cookies = storage.cookies(for: ao3URL) ?? []
-        let stored = cookies.map(StoredCookie.init)
+        var seen: Set<String> = []
+        var collected: [HTTPCookie] = []
+
+        for host in AO3Host.usableHosts {
+            var components = URLComponents()
+            components.scheme = "https"
+            components.host = host.rawValue
+            guard let url = components.url, let cookies = storage.cookies(for: url) else {
+                continue
+            }
+            for cookie in cookies {
+                let key = "\(cookie.name)|\(cookie.domain)|\(cookie.path)"
+                if seen.insert(key).inserted {
+                    collected.append(cookie)
+                }
+            }
+        }
+
+        let stored = collected.map(StoredCookie.init)
         let data = try JSONEncoder().encode(stored)
         try saveToKeychain(data)
     }

@@ -75,6 +75,10 @@ struct InspectCommand: AsyncParsableCommand {
             var cmd = try NewsCommand.Show.parse(buildForwardArgs(target: String(id)))
             try await cmd.run()
 
+        case .commentThread(let id):
+            var cmd = try CommentCommand.Show.parse(buildForwardArgs(target: String(id)))
+            try await cmd.run()
+
         default:
             out.error("Unsupported or unrecognized AO3 URL endpoint: \(String(describing: endpoint))")
             throw ExitCode.failure

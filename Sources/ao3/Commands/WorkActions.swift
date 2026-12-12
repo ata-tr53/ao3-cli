@@ -28,7 +28,7 @@ extension WorkCommand {
             out.log("Leaving kudos on work \(work.id)...")
 
             do {
-                let result = try await AO3Client.shared.works.leaveKudos(for: work.id)
+                let result = try await AO3Client.shared.kudos.leave(on: .work(id: work.id))
                 let alreadyLeft = (result == .alreadyLeft)
 
                 switch global.format {

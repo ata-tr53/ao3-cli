@@ -8,13 +8,14 @@ struct AO3CLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "ao3",
         abstract: "Command-line interface for Archive of Our Own powered by AO3Kit.",
-        version: "0.1.2",
+        version: "0.2.0",
         subcommands: [
             StatusCommand.self,
             AuthCommand.self,
             ClientCommand.self,
             InspectCommand.self,
             WorkCommand.self,
+            CommentCommand.self,
             SearchCommand.self,
             UserCommand.self,
             TagCommand.self,

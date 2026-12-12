@@ -195,7 +195,26 @@ extension AuthCommand {
 
             do {
                 out.log("Verifying active AO3 session...")
-                let user = try await AO3Client.shared.account.userLink().value
+                let username = try await AO3Client.shared.account.refreshSession()
+
+                guard let username else {
+                    try? SessionStore.shared.clearCookies()
+                    switch global.format {
+                    case .json:
+                        struct StatusPayload: Encodable {
+                            let loggedIn: Bool
+                            let username: String?
+                        }
+                        try out.printJSON(StatusPayload(loggedIn: false, username: nil))
+                    case .text:
+                        let badge = out.style("Session expired", with: .yellow, .bold)
+                        out.print("Auth Status: \(badge) (cleared stale local cookies)")
+                    }
+                    return
+                }
+
+                let user = try? await AO3Client.shared.account.userLink().value
+                let displayedName = user?.displayedName ?? username
 
                 switch global.format {
                 case .json:
@@ -207,14 +226,13 @@ extension AuthCommand {
                     try out.printJSON(
                         StatusPayload(
                             loggedIn: true,
-                            username: user.username,
-                            displayedName: user.displayedName
+                            username: username,
+                            displayedName: displayedName
                         )
                     )
                 case .text:
                     let badge = out.style("Logged in", with: .green, .bold)
-                    out.print()
-                    out.print("Auth Status: \(badge) as \(out.style(user.displayedName, with: .bold))")
+                    out.print("Auth Status: \(badge) as \(out.style(displayedName, with: .bold))")
                 }
             } catch {
                 out.warn("Saved session cookies exist, but AO3 did not confirm an active login.")

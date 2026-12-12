@@ -9,10 +9,24 @@ import AO3Kit
 import ArgumentParser
 import Foundation
 
+enum CLISubscriptionFilter: String, ExpressibleByArgument, CaseIterable, Sendable {
+    case works
+    case series
+    case users
+
+    var ao3Value: AO3SubscriptionFilter {
+        switch self {
+        case .works: return .works
+        case .series: return .series
+        case .users: return .users
+        }
+    }
+}
+
 struct AccountCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "account",
-        abstract: "Access your authenticated AO3 inbox, history, marked for later, and subscriptions.",
+        abstract: "Access your authenticated AO3 inbox, history, marked for later, subscriptions, and moderation lists.",
         subcommands: [
             Inbox.self,
             InboxManage.self,
@@ -21,13 +35,19 @@ struct AccountCommand: AsyncParsableCommand {
             HistoryClear.self,
             Later.self,
             Subscriptions.self,
+            Subscribe.self,
+            Unsubscribe.self,
             Stats.self,
             Drafts.self,
             Favorites.self,
             FavoriteAdd.self,
             FavoriteRemove.self,
             Muted.self,
+            Mute.self,
+            Unmute.self,
             Blocked.self,
+            Block.self,
+            Unblock.self,
         ]
     )
 
@@ -201,21 +221,30 @@ extension AccountCommand {
         @OptionGroup var global: GlobalOptions
         @OptionGroup var pagination: PaginationOptions
 
+        @Option(name: [.customShort("t"), .long], help: "Filter by subscription type (works, series, or users).")
+        var type: CLISubscriptionFilter?
+
         @Flag(name: [.short, .long], help: "Ignore cached subscriptions.")
         var refresh: Bool = false
 
         mutating func run() async throws {
             try AccountCommand.requireLogin(out: Output(options: global))
+            let filter = type?.ao3Value
             let strategy: AO3CacheFallbackStrategy = refresh ? .bypassCache : .useCache
 
             try await PaginationRunner.run(
                 global: global,
                 pagination: pagination,
                 fetchPage: { page in
-                    try await AO3Client.shared.account.subscriptionsPage(page: page, fallbackStrategy: strategy)
+                    try await AO3Client.shared.account.subscriptionsPage(
+                        filter: filter,
+                        page: page,
+                        fallbackStrategy: strategy
+                    )
                 },
                 fetchAll: { maxPages, progress in
                     try await AO3Client.shared.account.allSubscriptions(
+                        filter: filter,
                         maxPages: maxPages,
                         fallbackStrategy: strategy,
                         progressHandler: progress
@@ -227,8 +256,9 @@ extension AccountCommand {
                         return
                     }
                     for sub in items {
+                        let idTag = out.style("[\(sub.id)]", with: .dim)
                         let typeLabel = out.style("[\(String(localized: sub.type.typeName))]", with: .cyan)
-                        out.print("\(typeLabel) \(out.style(sub.name, with: .bold))")
+                        out.print("\(idTag) \(typeLabel) \(out.style(sub.name, with: .bold))")
                     }
                     out.print()
                     if let pageInfo {

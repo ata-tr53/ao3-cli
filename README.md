@@ -6,7 +6,7 @@ A fast, native Swift 6 command-line interface for [Archive of Our Own (AO3)](htt
 
 ## Features
 
-- **15 Command Groups**: Inspect, read, search, download, bookmark, comment, manage CSS skins, and author works/chapters straight from your terminal. 
+- **16 Command Groups**: Inspect, read, search, download, bookmark, comment, manage CSS skins, and author works/chapters straight from your terminal. 
 - **Accepts IDs or Full URLs**: Pass numeric IDs/names or paste any AO3 URL—or use `ao3 inspect <url>` to auto-route any link. 
 - **Script-Friendly Output**: Clean `stdout` / `stderr` separation, `--format json` for `jq` pipelines, automatic TTY & `NO_COLOR` detection, and `-` stdin/stdout streaming. 
 - **Local File Authoring**: Write works, chapters, or site/work CSS skins locally (`.md`, `.txt`, `.html`, `.css`) with optional frontmatter, `--dry-run` previews, and safe-by-default drafts. 
@@ -132,7 +132,9 @@ ao3 skin set 1234
 
 ```bash
 ao3 client show
-ao3 client set --cache-limit 25 --cache-ttl 600
+ao3 client set --host gay --cache-limit 25 --cache-ttl 600
+ao3 client set --cache-policy public-only --encrypt-cache true
+ao3 client cache clear-sensitive
 ao3 client cache purge
 ao3 client cache clear
 ```
@@ -143,18 +145,19 @@ ao3 client cache clear
 | :--- | :--- | :--- |
 | status | (leaf) | Check OTW/AO3 operational status and latest incident |
 | auth | login, logout, status | Manage AO3 login and Keychain session cookies |
-| client | show, set, reset, cache clear/purge | Configure cache limits, TTL, and client flags |
-| inspect | (leaf) | Dissect any AO3 URL and route to its show view |
-| work | show, read, download, kudos, kudos-list, later, comments, comment, post, update, post-draft, add-chapter, delete, orphan | Read, download, interact with, and author works |
+| client | show, set, reset, cache clear/clear-sensitive/purge | Configure AO3 mirror host, disk cache privacy/encryption, image limits, and client flags |
+| inspect | (leaf) | Dissect any AO3 URL (including comment threads) and route to its show view |
+| work | show, read, download, kudos, kudos-list, later, comments, comment, post, update, post-draft, add-chapter, delete, orphan | Read, download, interact with (including guest comments & batch orphan), and author works |
+| comment | show, reply, edit, delete, moderate | Inspect, reply to, edit, delete, and moderate AO3 comment threads |
 | search | works, tags, people, autocomplete | Search works, tags, people, and autocomplete suggestions |
 | user | show, works, series, avatar | View user profiles, works, series, and download avatars |
 | tag | show, works, feed | Inspect tags, browse works, and fetch canonical Atom feeds |
-| series | show | Inspect series metadata and included works |
+| series | show, orphan | Inspect series metadata/works and orphan series |
 | collection | show, works, challenges | Inspect collections, works, and open challenges |
-| account | inbox, inbox-manage, history, history-delete, history-clear, later, subscriptions, stats, drafts, favorites, favorite-add, favorite-remove, muted, blocked | Access and manage your personal AO3 dashboard |
+| account | inbox, inbox-manage, history, history-delete, history-clear, later, subscriptions, subscribe, unsubscribe, stats, drafts, favorites, favorite-add, favorite-remove, muted, mute, unmute, blocked, block, unblock | Access and manage your personal AO3 dashboard, subscriptions, and moderation lists |
 | bookmark | list, search, add, edit, delete | Browse, search, create, update, and delete bookmarks |
 | skin | list, show, set, unset, create, update, delete | Manage AO3 site and work CSS skins |
-| news | list, show | Read AO3 Admin Posts |
+| news | list, show, kudos, kudos-list, comments, comment | Read and interact with AO3 Admin Posts |
 | browse | languages, media, fandoms | Browse AO3 languages, media categories, and fandoms |
 
 ## Global Options & Conventions

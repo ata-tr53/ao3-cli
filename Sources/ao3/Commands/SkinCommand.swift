@@ -83,20 +83,20 @@ extension SkinCommand {
                 pagination: pagination,
                 fetchPage: { page in
                     if isPublic {
-                        return try await AO3Client.shared.account.publicSkinsPage(page: page, fallbackStrategy: strategy)
+                        return try await AO3Client.shared.skins.publicPage(page: page, fallbackStrategy: strategy)
                     } else {
-                        return try await AO3Client.shared.account.userSkinsPage(page: page, fallbackStrategy: strategy)
+                        return try await AO3Client.shared.skins.userPage(page: page, fallbackStrategy: strategy)
                     }
                 },
                 fetchAll: { maxPages, progress in
                     if isPublic {
-                        return try await AO3Client.shared.account.allPublicSkins(
+                        return try await AO3Client.shared.skins.allPublic(
                             maxPages: maxPages,
                             fallbackStrategy: strategy,
                             progressHandler: progress
                         )
                     } else {
-                        return try await AO3Client.shared.account.allUserSkins(
+                        return try await AO3Client.shared.skins.allUser(
                             maxPages: maxPages,
                             fallbackStrategy: strategy,
                             progressHandler: progress
@@ -153,7 +153,7 @@ extension SkinCommand {
             out.log("Fetching skin #\(id)...")
 
             do {
-                let details = try await AO3Client.shared.account.skinDetails(for: id, fallbackStrategy: strategy).value
+                let details = try await AO3Client.shared.skins.details(for: id, fallbackStrategy: strategy).value
 
                 if cssOnly {
                     out.print(details.css)
@@ -210,7 +210,7 @@ extension SkinCommand {
             }
 
             do {
-                try await AO3Client.shared.account.setSkin(id: id)
+                try await AO3Client.shared.skins.set(id: id)
                 switch global.format {
                 case .json:
                     struct Payload: Encodable { let skinID: Int; let active: Bool }
@@ -242,7 +242,7 @@ extension SkinCommand {
             }
 
             do {
-                try await AO3Client.shared.account.unsetSkin()
+                try await AO3Client.shared.skins.unset()
                 switch global.format {
                 case .json:
                     struct Payload: Encodable { let revertedToDefault: Bool }
@@ -292,7 +292,7 @@ extension SkinCommand {
             do {
                 let css = try SkinCommand.loadCSS(from: cssFile)
                 let draft = AO3SkinDraft(title: title, css: css, description: description, type: type.ao3Value)
-                let createdID = try await AO3Client.shared.account.createSkin(draft)
+                let createdID = try await AO3Client.shared.skins.create(draft)
 
                 switch global.format {
                 case .json:
@@ -343,7 +343,7 @@ extension SkinCommand {
             do {
                 let css = try SkinCommand.loadCSS(from: cssFile)
                 let draft = AO3SkinDraft(title: title, css: css, description: description, type: type.ao3Value)
-                try await AO3Client.shared.account.updateSkin(id: id, draft: draft)
+                try await AO3Client.shared.skins.update(id: id, draft: draft)
 
                 switch global.format {
                 case .json:
@@ -393,7 +393,7 @@ extension SkinCommand {
             }
 
             do {
-                try await AO3Client.shared.account.deleteSkin(id: id)
+                try await AO3Client.shared.skins.delete(id: id)
                 switch global.format {
                 case .json:
                     struct Payload: Encodable { let skinID: Int; let deleted: Bool }

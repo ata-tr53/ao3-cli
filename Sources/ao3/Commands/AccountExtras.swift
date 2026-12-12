@@ -232,7 +232,9 @@ extension AccountCommand {
                     return
                 }
                 for entry in users {
-                    out.print("• \(out.style(entry.authorLink.displayedName, with: .bold))")
+                    let recordID = (type == .muted ? entry.unmuteActionID : entry.unblockActionID)
+                    let idPrefix = recordID.map { out.style("[\($0)] ", with: .dim) } ?? ""
+                    out.print("• \(idPrefix)\(out.style(entry.authorLink.displayedName, with: .bold))")
                 }
                 out.print()
                 if let pageInfo {

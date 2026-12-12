@@ -1,13 +1,13 @@
 {
-  "originHash" : "5e5e0f4a318703636a4a3e73cd76585fb1a5f10edbe75022d1985426ad96ff8d",
+  "originHash" : "d1986c9671e3d64d3d1cb80f1f7a168bca1ffdeae83bf5f9d05eb6e729a197b3",
   "pins" : [
     {
       "identity" : "ao3kit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ata-tr53/AO3Kit.git",
       "state" : {
-        "revision" : "9478c82e63754f2f48bde700e5fec8ca3233ec8d",
-        "version" : "0.3.0"
+        "revision" : "0e21348d720340607a6f8e7f0aeedc0c16d69dc5",
+        "version" : "0.5.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/scinfu/SwiftSoup.git",
       "state" : {
-        "revision" : "83ccafb50878ed7ea8886f4a3b107fa4caece252",
-        "version" : "2.14.5"
+        "revision" : "73399b41161da90a1b1644b04cdd84d2ad2b7679",
+        "version" : "2.14.8"
       }
     }
   ],
